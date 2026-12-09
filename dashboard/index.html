@@ -102,6 +102,11 @@
         <button class="ds-tab" type="button" data-med="MountainEagle_12" aria-pressed="true">MountainEagle_12</button>
         <span class="ds-chips" data-draw="kammerat-chips" data-source="kammerater"></span>
       </div>
+      <div class="ds-tabs" role="group" aria-label="Skal alle markerede være med">
+        <span class="ds-filter-label">Krav</span>
+        <button class="ds-tab" type="button" data-krav="alle" aria-pressed="true">Alle markerede</button>
+        <button class="ds-tab" type="button" data-krav="en" aria-pressed="false">Mindst én af dem</button>
+      </div>
       <div class="ds-tabs">
         <label class="ds-filter-label" for="ds-kammerat">Tilføj holdkammerat</label>
         <input class="ds-input ds-search" id="ds-kammerat" type="search" list="ds-kammerat-liste" placeholder="Søg navn" autocomplete="off">
@@ -110,7 +115,7 @@
       </div>
       <p class="ds-note ds-ukendt" hidden>Navnet er ikke fundet blandt jeres holdkammerater. Vælg et navn fra listen.</p>
     </div>
-    <p class="ds-note">Viser kampe, hvor alle markerede spillere var på samme hold, også hvis andre var med. Holdkammerater er spillere, der har været på hold med mindst én af jer. Marker én spiller for at se kun den spillers kampe, eller fjern alle markeringer for at se alle kampe. Placeringer i solo, duo og squad kan ikke sammenlignes direkte.</p>
+    <p class="ds-note">Med „Alle markerede“ vises kampe, hvor alle markerede spillere var på samme hold, også hvis andre var med. Med „Mindst én af dem“ vises alle kampe, hvor mindst én af de markerede var med. Holdkammerater er spillere, der har været på hold med mindst én af jer. Marker én spiller for at se kun den spillers kampe, eller fjern alle markeringer for at se alle kampe. Placeringer i solo, duo og squad kan ikke sammenlignes direkte.</p>
     <div class="ds-tiles">
       <div class="ds-tile"><span class="ds-tile-label">Kampe</span><span class="ds-tile-value" data-draw="t-kampe" data-source="team_matches">—</span></div>
       <div class="ds-tile"><span class="ds-tile-label">Wins</span><span class="ds-tile-value" data-draw="t-wins" data-source="team_matches">—</span></div>
@@ -301,11 +306,12 @@
     const m = dash.params().med;
     return m == null ? SPILLERE : m === '' ? [] : m.split(',');
   };
+  const kravValg = () => dash.params().krav ?? 'alle';
   const holdOK = (t) => {
     const tv = tilstandValg();
     const med = medValg();
     const paa = (t.hold ?? t.spillere).split(', ');
-    return (tv === 'alle' || t.mode.startsWith(tv)) && med.every((s) => paa.includes(s));
+    return (tv === 'alle' || t.mode.startsWith(tv)) && (!med.length || (kravValg() === 'en' ? med.some((s) => paa.includes(s)) : med.every((s) => paa.includes(s))));
   };
   let kampCache = {key: null, ids: null};
   const valgteKampe = () => {
@@ -348,6 +354,7 @@
     const ord = {alle: 'Alle kampe', squad: 'Squad', duo: 'Duo', solo: 'Solo'}[tilstandValg()];
     const med = medValg();
     if (!med.length) return ord;
+    if (kravValg() === 'en' && med.length > 1) return `${ord} med mindst én af ${med.length === SPILLERE.length && SPILLERE.every((s) => med.includes(s)) ? 'jer fire' : med.slice(0, -1).join(', ') + ' eller ' + med.at(-1)}`;
     if (med.length === SPILLERE.length) return `${ord} med alle fire`;
     return `${ord} med ${med.length > 1 ? med.slice(0, -1).join(', ') + ' og ' + med.at(-1) : med[0]}`;
   };
@@ -536,12 +543,15 @@
     const tb = e.target.closest('[data-tilstand]');
     if (tb) dash.setParams({tilstand: tb.dataset.tilstand === 'alle' ? null : tb.dataset.tilstand});
     const mb = e.target.closest('[data-med]');
+    const kb = e.target.closest('[data-krav]');
+    if (kb) dash.setParams({krav: kb.dataset.krav === 'alle' ? null : kb.dataset.krav});
     if (mb) saetMed(medValg().includes(mb.dataset.med) ? medValg().filter((x) => x !== mb.dataset.med) : [...medValg(), mb.dataset.med]);
   }));
 
   const visPeriode = () => {
     const sp = valgtSpiller();
     document.querySelectorAll('[data-tilstand]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.tilstand === tilstandValg())));
+    document.querySelectorAll('[data-krav]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.krav === kravValg())));
     document.querySelectorAll('[data-med]').forEach((b) => b.setAttribute('aria-pressed', String(medValg().includes(b.dataset.med))));
     document.querySelectorAll('#hold-side, .ds-lede').forEach((n) => { n.hidden = !!sp; });
     document.querySelectorAll('#spiller-side').forEach((n) => { n.hidden = !sp; });
