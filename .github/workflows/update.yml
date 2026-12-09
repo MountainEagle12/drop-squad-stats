@@ -22,8 +22,8 @@ jobs:
     outputs:
       deploy: ${{ steps.save.outputs.changed == 'true' || github.event_name != 'schedule' }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
       - name: Hent stats fra PUBG
@@ -47,7 +47,7 @@ jobs:
             git push
             echo "changed=true" >> "$GITHUB_OUTPUT"
           fi
-      - uses: actions/upload-pages-artifact@v4
+      - uses: actions/upload-pages-artifact@v5
         if: steps.save.outputs.changed == 'true' || github.event_name != 'schedule'
         with:
           path: docs
@@ -62,5 +62,5 @@ jobs:
       name: github-pages
       url: ${{ steps.deploy.outputs.page_url }}
     steps:
-      - uses: actions/deploy-pages@v4
+      - uses: actions/deploy-pages@v5
         id: deploy
