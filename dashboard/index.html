@@ -116,7 +116,7 @@
       </div>
       <p class="ds-note ds-ukendt" hidden>Navnet er ikke fundet blandt jeres holdkammerater. Vælg et navn fra listen.</p>
     </div>
-    <p class="ds-note">Med „Alle markerede“ vises kampe, hvor alle markerede spillere var på samme hold, også hvis andre var med. Med „Mindst én af dem“ vises alle kampe, hvor mindst én af de markerede var med. Holdkammerater er spillere, der har været på hold med mindst én af jer. Marker én spiller for at se kun den spillers kampe, eller fjern alle markeringer for at se alle kampe. Placeringer i solo, duo og squad kan ikke sammenlignes direkte.</p>
+    <p class="ds-note">Med „Alle markerede“ vises kampe, hvor alle markerede spillere var på samme hold. Med „Mindst én af dem“ vises alle kampe, hvor mindst én af de markerede var med. Fjerner du en af jer fire, er kampe med den spiller ikke med. Holdkammerater er spillere, der har været på hold med mindst én af jer. Marker én spiller for at se kun den spillers kampe, eller fjern alle markeringer for at se alle kampe. Placeringer i solo, duo og squad kan ikke sammenlignes direkte.</p>
     <div class="ds-tiles">
       <div class="ds-tile"><span class="ds-tile-label">Kampe</span><span class="ds-tile-value" data-draw="t-kampe" data-source="team_matches">—</span></div>
       <div class="ds-tile"><span class="ds-tile-label">Wins</span><span class="ds-tile-value" data-draw="t-wins" data-source="team_matches">—</span></div>
@@ -355,7 +355,8 @@
     const tv = tilstandValg();
     const med = medValg();
     const paa = (t.hold ?? t.spillere).split(', ');
-    return (tv === 'alle' || t.mode.startsWith(tv)) && (!med.length || (kravValg() === 'en' ? med.some((s) => paa.includes(s)) : med.every((s) => paa.includes(s))));
+    const ude = SPILLERE.filter((s) => !med.includes(s));
+    return (tv === 'alle' || t.mode.startsWith(tv)) && (!med.length || ((kravValg() === 'en' ? med.some((s) => paa.includes(s)) : med.every((s) => paa.includes(s))) && !ude.some((s) => paa.includes(s))));
   };
   let kampCache = {key: null, ids: null};
   const valgteKampe = () => {
@@ -398,6 +399,11 @@
     const ord = {alle: 'Alle kampe', squad: 'Squad', duo: 'Duo', solo: 'Solo'}[tilstandValg()];
     const med = medValg();
     if (!med.length) return ord;
+    const ude = SPILLERE.filter((s) => !med.includes(s));
+    const uden = ude.length ? `, uden ${ude.length > 1 ? ude.slice(0, -1).join(', ') + ' og ' + ude.at(-1) : ude[0]}` : '';
+    return grundTekst(ord, med) + uden;
+  };
+  const grundTekst = (ord, med) => {
     if (kravValg() === 'en' && med.length > 1) return `${ord} med mindst én af ${med.length === SPILLERE.length && SPILLERE.every((s) => med.includes(s)) ? 'jer fire' : med.slice(0, -1).join(', ') + ' eller ' + med.at(-1)}`;
     if (med.length === SPILLERE.length) return `${ord} med alle fire`;
     return `${ord} med ${med.length > 1 ? med.slice(0, -1).join(', ') + ' og ' + med.at(-1) : med[0]}`;
