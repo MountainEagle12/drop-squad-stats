@@ -97,7 +97,7 @@ def main():
     markup, script = rest[:i], rest[i + len("<script>"):rest.rindex("</script>")]
 
     data = {n: json.loads((DATA / f"{n}.json").read_text(encoding="utf-8"))
-            for n in ("team_matches", "match_players", "player_stats", "kammerater", "meta")}
+            for n in ("team_matches", "match_players", "player_stats", "kammerater", "vaaben", "meta")}
     blob = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
 
     page = (HEAD + style + '\n<main class="ds-wrap">' + markup + "</main>\n"

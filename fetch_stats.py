@@ -5,6 +5,7 @@ Kør:  py fetch_stats.py
 - data/snapshot.json       seneste livstids-, sæson- og ranked-stats
 - data/matches/<id>.json   kampe (gemmes permanent, API'et sletter dem efter 14 dage)
 - data/history/<dato>.json dagligt snapshot, så udviklingen kan følges
+- data/telemetry/<id>.json healing og våbental pr. kamp (telemetrien slettes også efter 14 dage)
 """
 import json
 import os
@@ -14,6 +15,8 @@ import urllib.error
 import urllib.parse
 import urllib.request
 from datetime import date, datetime, timezone
+
+import telemetry
 
 ROOT = pathlib.Path(__file__).parent
 DATA = ROOT / "data"
@@ -81,6 +84,7 @@ def changed(snapshot):
 def main():
     (DATA / "matches").mkdir(parents=True, exist_ok=True)
     (DATA / "history").mkdir(parents=True, exist_ok=True)
+    (DATA / "telemetry").mkdir(parents=True, exist_ok=True)
 
     names = urllib.parse.quote(",".join(PLAYERS), safe=",")
     res = get(f"{BASE}/players?filter[playerNames]={names}")
@@ -125,16 +129,31 @@ def main():
     else:
         print("Ingen ændringer i stats")
 
-    new = 0
+    new = tele = 0
     for mid in sorted(match_ids):
         path = DATA / "matches" / f"{mid}.json"
-        if path.exists():
+        tpath = DATA / "telemetry" / f"{mid}.json"
+        if path.exists() and tpath.exists():
             continue
         m = get(f"{BASE}/matches/{mid}", auth=False)  # kampkaldet tæller ikke med i rate limit
-        if m:
+        if not m:
+            continue
+        if not path.exists():
             path.write_text(json.dumps(slim(m), separators=(",", ":")), encoding="utf-8")
             new += 1
-    print(f"Kampe: {len(match_ids)} i API'et, {new} nye gemt")
+        if m["data"]["attributes"]["matchType"] != "official":
+            tpath.write_text('{"players":{}}', encoding="utf-8")  # træningsbanen: ingen grund til at hente
+            continue
+        try:
+            events = telemetry.download(m)
+        except (urllib.error.URLError, TimeoutError, ValueError) as e:
+            print(f"  telemetri for {mid} fejlede ({e}), prøver igen næste gang")
+            continue
+        if events is not None:
+            summary = telemetry.summarize(m, events, PLAYERS)
+            tpath.write_text(json.dumps(summary, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+            tele += 1
+    print(f"Kampe: {len(match_ids)} i API'et, {new} nye gemt, telemetri for {tele}")
 
 
 if __name__ == "__main__":

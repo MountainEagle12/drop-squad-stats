@@ -69,7 +69,8 @@
     <div class="ds-controls" id="periode">
       <label class="ds-date">Fra <input class="ds-input" id="ds-fra" type="date" min="2000-01-01" max="2099-12-31"></label>
       <label class="ds-date">Til <input class="ds-input" id="ds-til" type="date" min="2000-01-01" max="2099-12-31"></label>
-      <button class="ds-input ds-reset" type="button">Hele perioden</button>
+      <button class="ds-tab ds-maaned" type="button" aria-pressed="true">Seneste måned</button>
+      <button class="ds-tab ds-hele" type="button" aria-pressed="false">Hele perioden</button>
     </div>
     <p class="ds-note ds-omvendt" hidden>Fra-datoen ligger efter til-datoen. Ret en af dem for at se kampe.</p>
     <p class="ds-note ds-ingen" hidden>Der er ingen kampe, der passer til dit valg og den valgte periode.</p>
@@ -104,8 +105,8 @@
       </div>
       <div class="ds-tabs" role="group" aria-label="Skal alle markerede være med">
         <span class="ds-filter-label">Krav</span>
-        <button class="ds-tab" type="button" data-krav="alle" aria-pressed="true">Alle markerede</button>
-        <button class="ds-tab" type="button" data-krav="en" aria-pressed="false">Mindst én af dem</button>
+        <button class="ds-tab" type="button" data-krav="alle" aria-pressed="false">Alle markerede</button>
+        <button class="ds-tab" type="button" data-krav="en" aria-pressed="true">Mindst én af dem</button>
       </div>
       <div class="ds-tabs">
         <label class="ds-filter-label" for="ds-kammerat">Tilføj holdkammerat</label>
@@ -153,11 +154,11 @@
     <h2 class="ds-h2">Spillerne i de samme kampe</h2>
     <div class="ds-card" id="spillere">
       <h3 class="ds-card-title">Hvem bidrager med hvad?</h3>
-      <p class="ds-note">Tal pr. kamp i kampene i dit valg ovenfor. Bedste værdi i hver kolonne er markeret.</p>
+      <p class="ds-note">Tal pr. kamp i kampene i dit valg ovenfor. Bedste værdi i hver kolonne er markeret. Healet er liv fået tilbage med førstehjælp, medkits, bandager og boosts, og findes kun for <span data-draw="tele-daekning" data-source="match_players">—</span>.</p>
       <div class="ds-scroll">
         <table class="ds-table" data-source="match_players">
           <thead><tr>
-            <th>Spiller</th><th>Kampe</th><th>Kills</th><th>Skade</th><th>Assists</th><th>Knocks</th><th>Revives</th><th>Overlevet (min)</th><th>Headshot-andel</th><th>Længste kill (m)</th>
+            <th>Spiller</th><th>Kampe</th><th>Kills</th><th>Skade</th><th>Assists</th><th>Knocks</th><th>Revives</th><th>Healet</th><th>Overlevet (min)</th><th>Headshot-andel</th><th>Længste kill (m)</th>
           </tr></thead>
           <tbody data-draw="spillere"></tbody>
         </table>
@@ -274,6 +275,48 @@
     </section>
   </div>
 
+  <section class="ds-section" id="vaaben">
+    <h2 class="ds-h2">Våben</h2>
+    <div class="ds-tabs" role="group" aria-label="Våbentype">
+      <span class="ds-filter-label">Våbentype</span>
+      <button class="ds-tab" type="button" data-kat="alle" aria-pressed="true">Alle</button>
+      <button class="ds-tab" type="button" data-kat="AR" aria-pressed="false">AR</button>
+      <button class="ds-tab" type="button" data-kat="DMR" aria-pressed="false">DMR</button>
+      <button class="ds-tab" type="button" data-kat="Sniper" aria-pressed="false">Sniper</button>
+      <button class="ds-tab" type="button" data-kat="SMG" aria-pressed="false">SMG</button>
+      <button class="ds-tab" type="button" data-kat="Shotgun" aria-pressed="false">Shotgun</button>
+      <button class="ds-tab" type="button" data-kat="LMG" aria-pressed="false">LMG</button>
+      <button class="ds-tab" type="button" data-kat="Pistol" aria-pressed="false">Pistol</button>
+      <button class="ds-tab" type="button" data-kat="Andre" aria-pressed="false">Granater m.m.</button>
+    </div>
+    <p class="ds-note">Våbental findes kun for <span data-draw="tele-daekning" data-source="vaaben">—</span>, fordi PUBG kun gemmer de detaljerede kampdata i 14 dage. Træf er skud, der ramte en modstander, delt med affyrede skud. Headshot-andel er andelen af træf, der ramte hovedet.</p>
+    <div class="ds-card" id="vaaben-spillere">
+      <h3 class="ds-card-title">Hvem er bedst med <span data-draw="kat-navn">alle våben</span>?</h3>
+      <p class="ds-note">Kills, knocks og skade er pr. kamp. Bedste værdi i hver kolonne er markeret.</p>
+      <div class="ds-scroll">
+        <table class="ds-table" data-source="vaaben">
+          <thead><tr>
+            <th>Spiller</th><th>Kampe</th><th>Kills</th><th>Knocks</th><th>Skade</th><th>Træf</th><th>Headshot-andel</th><th>Længste kill (m)</th><th class="ds-left">Mest skade med</th>
+          </tr></thead>
+          <tbody data-draw="vaaben-spillere"></tbody>
+        </table>
+      </div>
+      <p class="ds-note ds-vaaben-tom" hidden>Ingen våbental for dit valg endnu.</p>
+    </div>
+    <div class="ds-card" id="vaaben-liste">
+      <h3 class="ds-card-title">Våbnene</h3>
+      <p class="ds-note">Samlet for spillerne og kampene i dit valg, flest skade først.</p>
+      <div class="ds-scroll-tall">
+        <table class="ds-table" data-source="vaaben">
+          <thead><tr>
+            <th>Våben</th><th class="ds-left">Type</th><th>Kills</th><th>Knocks</th><th>Skade</th><th>Træf</th><th>Headshot-andel</th><th>Længste kill (m)</th><th class="ds-left">Mest skade af</th>
+          </tr></thead>
+          <tbody data-draw="vaaben-liste"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
   <details class="ds-details">
     <summary>Sådan læses tallene</summary>
     <dl>
@@ -281,6 +324,7 @@
       <dt>Win</dt><dd>Holdet blev nummer 1 i kampen.</dd>
       <dt>Snitplacering</dt><dd>Lavere er bedre. Duo- og squadkampe har ikke lige mange hold, så sammenlign med kolonnen Hold i kampen.</dd>
       <dt>Livstid og sæson</dt><dd>PUBG's egne tal. De omfatter almindelige kampe og kan ligge lidt efter de allernyeste kampe.</dd>
+      <dt>Healing og våben</dt><dd>Kommer fra PUBG's telemetri, som også slettes efter 14 dage. Ældre kampe har derfor ingen tal for healing og våben.</dd>
       <dt>Ikke med</dt><dd>Ranked: PUBG returnerede ingen ranked-tal for jer i denne sæson. Bots: kills og placeringer kan omfatte bots i kampene.</dd>
     </dl>
   </details>
@@ -306,7 +350,7 @@
     const m = dash.params().med;
     return m == null ? SPILLERE : m === '' ? [] : m.split(',');
   };
-  const kravValg = () => dash.params().krav ?? 'alle';
+  const kravValg = () => dash.params().krav ?? 'en';
   const holdOK = (t) => {
     const tv = tilstandValg();
     const med = medValg();
@@ -428,6 +472,7 @@
           assists: snit(r, 'assists', 2),
           knocks: snit(r, 'knocks', 2),
           revives: snit(r, 'revives', 2),
+          healet: (() => { const h = r.filter((p) => p.healet != null); return h.length ? Math.round(d3.mean(h, (p) => p.healet)) : null; })(),
           overlevet_min: snit(r, 'overlevet_min', 1),
           hs_pct: kills ? +(hs / kills).toFixed(4) : 0,
           laengste_kill: Math.max(...r.map((p) => p.laengste_kill)),
@@ -457,8 +502,18 @@
     if (!dagCache.has(s)) dagCache.set(s, new Date(s).toLocaleDateString('sv-SE', {timeZone: TZ}));
     return dagCache.get(s);
   };
+  const standardFra = (() => {
+    const d = new Date();
+    d.setMonth(d.getMonth() - 1);
+    return d.toLocaleDateString('sv-SE', {timeZone: TZ});
+  })();
+  const periodeFra = () => {
+    const f = dash.params().fra;
+    return f === 'alle' ? null : f ?? standardFra;
+  };
   const iPeriode = (rows) => {
-    const {fra, til} = dash.params();
+    const fra = periodeFra();
+    const {til} = dash.params();
     return rows.filter((r) => {
       const d = dagDK(r.dato);
       return (!fra || d >= fra) && (!til || d <= til);
@@ -467,7 +522,7 @@
   const valgt = () => {
     const m = raekker('meta')[0];
     const p = dash.params();
-    return m ? {fra: p.fra ?? dagDK(m.foerste_kamp), til: p.til ?? dagDK(m.seneste_kamp)} : null;
+    return m ? {fra: periodeFra() ?? dagDK(m.foerste_kamp), til: p.til ?? dagDK(m.seneste_kamp)} : null;
   };
   const hold = () => iPeriode(raekker('team_matches'));
   const spillerRaekker = () => iPeriode(raekker('match_players'));
@@ -544,18 +599,24 @@
     if (tb) dash.setParams({tilstand: tb.dataset.tilstand === 'alle' ? null : tb.dataset.tilstand});
     const mb = e.target.closest('[data-med]');
     const kb = e.target.closest('[data-krav]');
-    if (kb) dash.setParams({krav: kb.dataset.krav === 'alle' ? null : kb.dataset.krav});
+    const vb = e.target.closest('[data-kat]');
+    if (vb) dash.setParams({kat: vb.dataset.kat === 'alle' ? null : vb.dataset.kat});
+    if (kb) dash.setParams({krav: kb.dataset.krav === 'en' ? null : kb.dataset.krav});
     if (mb) saetMed(medValg().includes(mb.dataset.med) ? medValg().filter((x) => x !== mb.dataset.med) : [...medValg(), mb.dataset.med]);
   }));
 
   const visPeriode = () => {
     const sp = valgtSpiller();
     document.querySelectorAll('[data-tilstand]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.tilstand === tilstandValg())));
+    document.querySelectorAll('[data-kat]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.kat === katValg())));
     document.querySelectorAll('[data-krav]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.krav === kravValg())));
     document.querySelectorAll('[data-med]').forEach((b) => b.setAttribute('aria-pressed', String(medValg().includes(b.dataset.med))));
     document.querySelectorAll('#hold-side, .ds-lede').forEach((n) => { n.hidden = !!sp; });
     document.querySelectorAll('#spiller-side').forEach((n) => { n.hidden = !sp; });
     document.querySelectorAll('.ds-tab[data-spiller]').forEach((b) => b.setAttribute('aria-pressed', String((b.dataset.spiller || null) === sp)));
+    const pp = dash.params();
+    document.querySelectorAll('.ds-maaned').forEach((b) => b.setAttribute('aria-pressed', String(pp.fra == null && pp.til == null)));
+    document.querySelectorAll('.ds-hele').forEach((b) => b.setAttribute('aria-pressed', String(pp.fra === 'alle' && pp.til == null)));
     const v = valgt();
     document.querySelectorAll('#ds-fra').forEach((i) => { if (i !== document.activeElement) i.value = v ? v.fra : ''; });
     document.querySelectorAll('#ds-til').forEach((i) => { if (i !== document.activeElement) i.value = v ? v.til : ''; });
@@ -570,7 +631,8 @@
     });
     i.addEventListener('blur', visPeriode);
   }));
-  document.querySelectorAll('.ds-reset').forEach((b) => b.addEventListener('click', () => dash.setParams({fra: null, til: null})));
+  document.querySelectorAll('.ds-hele').forEach((b) => b.addEventListener('click', () => dash.setParams({fra: 'alle', til: null})));
+  document.querySelectorAll('.ds-maaned').forEach((b) => b.addEventListener('click', () => dash.setParams({fra: null, til: null})));
   dash.onData(visPeriode);
 
   const celle = (tr, tekst, klasse) => {
@@ -625,7 +687,7 @@
   dash.draw('spillere', (el) => {
     const rows = spillere14();
     const bedst = (f) => d3.max(rows, (r) => r[f]);
-    const c = (tr, r, f, fmt) => celle(tr, fmt(r[f]), r[f] === bedst(f) ? 'ds-best' : '');
+    const c = (tr, r, f, fmt) => celle(tr, r[f] == null ? '—' : fmt(r[f]), r[f] != null && r[f] === bedst(f) ? 'ds-best' : '');
     el.replaceChildren(...rows.map((r) => {
       const tr = document.createElement('tr');
       if (SPILLERE.includes(r.spiller)) navneCelle(tr, r.spiller); else celle(tr, r.spiller);
@@ -635,6 +697,7 @@
       c(tr, r, 'assists', d2);
       c(tr, r, 'knocks', d2);
       c(tr, r, 'revives', d2);
+      c(tr, r, 'healet', int);
       c(tr, r, 'overlevet_min', d1);
       c(tr, r, 'hs_pct', pct);
       c(tr, r, 'laengste_kill', int);
@@ -892,5 +955,81 @@
       const r = rows[i];
       vis(px, py, [datoTid(r.dato), `${r.kort}: nr. ${r.placering}`, `${int(r.skade)} skade, ${r.kills} kills`]);
     }).on('pointerleave', () => vis(0, 0, null));
+  });
+
+  const katValg = () => dash.params().kat ?? 'alle';
+  const KAT_NAVN = {alle: 'alle våben', AR: 'AR', DMR: 'DMR', Sniper: 'sniper', SMG: 'SMG', Shotgun: 'shotgun', LMG: 'LMG', Pistol: 'pistol', Andre: 'granater m.m.'};
+  dash.draw('kat-navn', (el) => { el.textContent = KAT_NAVN[katValg()]; });
+  // Spillerrækker i dit valg; dem med healet != null har telemetri
+  const valgteSpillerKampe = () => (valgtSpiller() ? mineKampe() : [...spillerRaekker(), ...kammeratRaekker()].filter(udvalg));
+  const teleKampe = () => valgteSpillerKampe().filter((r) => r.healet != null);
+  const vaabenRaekker = () => {
+    const r = iPeriode(raekker('vaaben'));
+    const sp = valgtSpiller();
+    const kat = katValg();
+    return r.filter((x) => (sp ? x.spiller === sp : udvalg(x)) && (kat === 'alle' || x.kategori === kat));
+  };
+  dash.draw('tele-daekning', (el) => {
+    const alle = new Set(valgteSpillerKampe().map((r) => r.match)).size;
+    const med = new Set(teleKampe().map((r) => r.match)).size;
+    const foerst = d3.min(raekker('match_players').filter((r) => r.healet != null), (r) => r.dato);
+    el.textContent = `${int(med)} af ${int(alle)} kampe i dit valg${foerst ? ` (kampe fra ${datoKort(foerst)} og frem)` : ''}`;
+  });
+  const traef = (r) => (r.skud ? Math.min(1, r.hits / r.skud) : null);
+  const hsAndel = (r) => (r.hits ? r.hs / r.hits : null);
+  const samlet = (rows) => ({
+    kills: d3.sum(rows, (r) => r.kills), knocks: d3.sum(rows, (r) => r.knocks), skade: d3.sum(rows, (r) => r.skade),
+    hits: d3.sum(rows, (r) => r.hits), hs: d3.sum(rows, (r) => r.hs), skud: d3.sum(rows, (r) => r.skud),
+    laengste: d3.max(rows, (r) => r.laengste) ?? 0,
+  });
+  const mest = (rows, felt) => {
+    const g = d3.rollups(rows, (v) => d3.sum(v, (r) => r.skade), (r) => r[felt]).sort((a, b) => b[1] - a[1]);
+    return g.length && g[0][1] > 0 ? g[0][0] : '—';
+  };
+  const fmtEl = (v, fmt) => (v == null ? '—' : fmt(v));
+
+  dash.draw('vaaben-spillere', (el) => {
+    const kampe = d3.rollup(teleKampe(), (v) => new Set(v.map((r) => r.match)).size, (r) => r.spiller);
+    const vr = d3.group(vaabenRaekker(), (r) => r.spiller);
+    const rows = [...kampe].map(([spiller, n]) => {
+      const w = vr.get(spiller) ?? [];
+      const s = samlet(w);
+      return {spiller, kampe: n, kills: s.kills / n, knocks: s.knocks / n, skade: s.skade / n,
+        traef: traef(s), hs: hsAndel(s), laengste: s.laengste, favorit: mest(w, 'vaaben')};
+    }).sort((a, b) => b.skade - a.skade);
+    document.querySelectorAll('.ds-vaaben-tom').forEach((n) => { n.hidden = rows.length > 0; });
+    const bedst = (f) => d3.max(rows, (r) => r[f]);
+    const c = (tr, r, f, fmt) => celle(tr, fmtEl(r[f], fmt), r[f] != null && r[f] > 0 && r[f] === bedst(f) ? 'ds-best' : '');
+    el.replaceChildren(...rows.map((r) => {
+      const tr = document.createElement('tr');
+      if (SPILLERE.includes(r.spiller)) navneCelle(tr, r.spiller); else celle(tr, r.spiller);
+      celle(tr, int(r.kampe));
+      c(tr, r, 'kills', d2);
+      c(tr, r, 'knocks', d2);
+      c(tr, r, 'skade', helt);
+      c(tr, r, 'traef', pct);
+      c(tr, r, 'hs', pct);
+      c(tr, r, 'laengste', int);
+      celle(tr, r.favorit, 'ds-left');
+      return tr;
+    }));
+  });
+
+  dash.draw('vaaben-liste', (el) => {
+    const rows = d3.groups(vaabenRaekker(), (r) => r.vaaben).map(([vaaben, w]) => ({vaaben, kategori: w[0].kategori, ...samlet(w), top: mest(w, 'spiller')}))
+      .sort((a, b) => b.skade - a.skade || b.kills - a.kills);
+    el.replaceChildren(...rows.map((r) => {
+      const tr = document.createElement('tr');
+      celle(tr, r.vaaben);
+      celle(tr, r.kategori === 'Andre' ? 'Granater m.m.' : r.kategori, 'ds-left');
+      celle(tr, int(r.kills));
+      celle(tr, int(r.knocks));
+      celle(tr, helt(r.skade));
+      celle(tr, fmtEl(traef(r), pct));
+      celle(tr, fmtEl(hsAndel(r), pct));
+      celle(tr, int(r.laengste));
+      celle(tr, r.top, 'ds-left');
+      return tr;
+    }));
   });
 </script>
