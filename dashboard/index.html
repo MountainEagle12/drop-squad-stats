@@ -105,8 +105,8 @@
       </div>
       <div class="ds-tabs" role="group" aria-label="Skal alle markerede være med">
         <span class="ds-filter-label">Krav</span>
-        <button class="ds-tab" type="button" data-krav="alle" aria-pressed="false">Alle markerede</button>
-        <button class="ds-tab" type="button" data-krav="en" aria-pressed="true">Mindst én af dem</button>
+        <button class="ds-tab" type="button" data-krav="alle" aria-pressed="true">Alle markerede</button>
+        <button class="ds-tab" type="button" data-krav="en" aria-pressed="false">Mindst én af dem</button>
       </div>
       <div class="ds-tabs">
         <label class="ds-filter-label" for="ds-kammerat">Tilføj holdkammerat</label>
@@ -350,7 +350,7 @@
     const m = dash.params().med;
     return m == null ? SPILLERE : m === '' ? [] : m.split(',');
   };
-  const kravValg = () => dash.params().krav ?? 'en';
+  const kravValg = () => dash.params().krav ?? 'alle';
   const holdOK = (t) => {
     const tv = tilstandValg();
     const med = medValg();
@@ -607,7 +607,7 @@
     const kb = e.target.closest('[data-krav]');
     const vb = e.target.closest('[data-kat]');
     if (vb) dash.setParams({kat: vb.dataset.kat === 'alle' ? null : vb.dataset.kat});
-    if (kb) dash.setParams({krav: kb.dataset.krav === 'en' ? null : kb.dataset.krav});
+    if (kb) dash.setParams({krav: kb.dataset.krav === 'alle' ? null : kb.dataset.krav});
     if (mb) saetMed(medValg().includes(mb.dataset.med) ? medValg().filter((x) => x !== mb.dataset.med) : [...medValg(), mb.dataset.med]);
   }));
 
