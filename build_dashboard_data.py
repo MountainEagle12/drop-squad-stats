@@ -37,12 +37,13 @@ WEAPONS = {
     "LMG": {"M249": "M249", "DP28": "DP-28", "MG3": "MG3", "RPD": "RPD"},
     "Pistol": {"M9": "P92", "M1911": "P1911", "G18": "P18C", "DesertEagle": "Deagle", "NagantM1895": "R1895",
                "Rhino": "R45", "vz61Skorpion": "Skorpion", "Revo7": "Revolver"},
-    "Andre": {"Grenade": "Granat", "ProjGrenade": "Granat", "StickyGrenade": "Klæbegranat", "Molotov": "Molotov",
-              "ProjMolotov": "Molotov", "BP_MolotovFireDebuff": "Molotov", "C4": "C4", "ProjC4": "C4",
-              "PanzerFaust100M": "Panzerfaust", "PanzerFaust100M_Projectile": "Panzerfaust", "M79": "M79",
+    "Granat": {"Grenade": "Granat", "ProjGrenade": "Granat", "StickyGrenade": "Klæbegranat", "Molotov": "Molotov",
+               "ProjMolotov": "Molotov", "BP_MolotovFireDebuff": "Molotov", "C4": "C4", "ProjC4": "C4",
+               "BluezoneGrenade": "Blue zone-granat"},
+    "Andre": {"PanzerFaust100M": "Panzerfaust", "PanzerFaust100M_Projectile": "Panzerfaust", "M79": "M79",
               "Machete": "Machete", "MacheteProjectile": "Machete", "Pickaxe": "Hakke", "Rock": "Sten",
               "PlayerMale_A": "Slag", "PlayerFemale_A": "Slag", "FlashBang": "Blændgranat", "SmokeBomb": "Røggranat",
-              "BluezoneGrenade": "Blue zone-granat", "JerrycanFire": "Ild", "BP_FireEffectController": "Ild",
+              "JerrycanFire": "Ild", "BP_FireEffectController": "Ild",
               "Crossbow": "Armbrøst", "FlareGun": "Signalpistol"},
 }
 WEAPON = {raw: (navn, kat) for kat, d in WEAPONS.items() for raw, navn in d.items()}
