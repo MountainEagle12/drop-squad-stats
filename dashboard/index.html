@@ -316,8 +316,8 @@
       </div>
     </div>
     <div class="ds-card" id="granater">
-      <h3 class="ds-card-title">Granater</h3>
-      <p class="ds-note">Granater, klæbegranater, molotovs, C4 og blue zone-granater. Røg og blændgranater er ikke med. Kast, skade, kills og knocks er gennemsnit pr. kamp, hvor spilleren kastede mindst én. Spillere med under 5 kampe står nederst i gråt og tæller ikke med.</p>
+      <h3 class="ds-card-title">Granater, panzerfaust og ild</h3>
+      <p class="ds-note">Granater, klæbegranater, molotovs, C4, blue zone-granater, panzerfaust og ild. Røg og blændgranater er ikke med. Kast (og panzerfaust-skud), skade, kills og knocks er gennemsnit pr. kamp, hvor spilleren brugte mindst én af dem. Alle er med uanset antal kampe, så få kampe giver usikre tal. Ild er ikke med i skade pr. kast.</p>
       <div class="ds-scroll">
         <table class="ds-table" data-source="vaaben">
           <thead><tr>
@@ -326,11 +326,11 @@
           <tbody data-draw="granater"></tbody>
         </table>
       </div>
-      <p class="ds-note ds-granat-tom" hidden>Ingen granatkast i dit valg endnu.</p>
+      <p class="ds-note ds-granat-tom" hidden>Ingen tal for granater i dit valg endnu.</p>
     </div>
     <div class="ds-card" id="andet-skade">
       <h3 class="ds-card-title">Anden skade</h3>
-      <p class="ds-note">Slag, køretøjer, ild, panzerfaust og lignende. Det sker for sjældent til en sammenligning, så tallene er samlede.</p>
+      <p class="ds-note">Slag, køretøjer, machete og lignende. Det sker for sjældent til en sammenligning, så tallene er samlede.</p>
       <div class="ds-scroll">
         <table class="ds-table" data-source="vaaben">
           <thead><tr>
@@ -1030,14 +1030,14 @@
   const efterSkade = (a, b) => nok(b) - nok(a) || b.skade - a.skade || b.kampe - a.kampe;
   const prKamp = (s, n) => ({kills: n ? s.kills / n : null, knocks: n ? s.knocks / n : null, skade: n ? s.skade / n : null});
   // Tabel med en række pr. spiller; kolonner er [felt, format], og bedste værdi blandt dem med nok kampe markeres
-  const spillerTabel = (el, rows, kolonner, ekstra) => {
-    const bedst = Object.fromEntries(kolonner.map(([f]) => [f, d3.max(rows.filter(nok), (r) => r[f])]));
-    el.replaceChildren(...rows.sort(efterSkade).map((r) => {
+  const spillerTabel = (el, rows, kolonner, ekstra, taeller = nok) => {
+    const bedst = Object.fromEntries(kolonner.map(([f]) => [f, d3.max(rows.filter(taeller), (r) => r[f])]));
+    el.replaceChildren(...rows.sort((a, b) => taeller(b) - taeller(a) || b.skade - a.skade || b.kampe - a.kampe).map((r) => {
       const tr = document.createElement('tr');
-      if (!nok(r)) tr.className = 'ds-faa';
+      if (!taeller(r)) tr.className = 'ds-faa';
       if (SPILLERE.includes(r.spiller)) navneCelle(tr, r.spiller); else celle(tr, r.spiller);
       celle(tr, int(r.kampe));
-      kolonner.forEach(([f, fmt]) => celle(tr, fmtEl(r[f], fmt), nok(r) && r[f] > 0 && r[f] === bedst[f] ? 'ds-best' : ''));
+      kolonner.forEach(([f, fmt]) => celle(tr, fmtEl(r[f], fmt), taeller(r) && r[f] > 0 && r[f] === bedst[f] ? 'ds-best' : ''));
       if (ekstra) celle(tr, r[ekstra], 'ds-left');
       return tr;
     }));
@@ -1086,13 +1086,16 @@
   });
 
   dash.draw('granater', (el) => {
-    const rows = d3.groups(alleVaabenRaekker().filter((r) => r.kategori === 'Granat'), (r) => r.spiller).map(([spiller, w]) => {
+    const vr = d3.group(alleVaabenRaekker().filter((r) => r.kategori === 'Granat'), (r) => r.spiller);
+    const rows = [...new Set(teleKampe().map((r) => r.spiller))].map((spiller) => {
+      const w = vr.get(spiller) ?? [];
       const n = antalKampe(w);
       const s = samlet(w);
-      return {spiller, kampe: n, ...prKamp(s, n), kast: s.skud / n, prKast: s.skud ? s.skade / s.skud : null};
+      const kastet = samlet(w.filter((r) => r.vaaben !== 'Ild')); // ild registreres uden kast
+      return {spiller, kampe: n, ...prKamp(s, n), kast: n ? s.skud / n : null, prKast: kastet.skud ? kastet.skade / kastet.skud : null};
     });
     document.querySelectorAll('.ds-granat-tom').forEach((n) => { n.hidden = rows.length > 0; });
-    spillerTabel(el, rows, [['kast', d2], ['skade', helt], ['prKast', helt], ['kills', d2], ['knocks', d2]]);
+    spillerTabel(el, rows, [['kast', d2], ['skade', helt], ['prKast', helt], ['kills', d2], ['knocks', d2]], null, () => true);
   });
 
   dash.draw('andet-skade', (el) => {
