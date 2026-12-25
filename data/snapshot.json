@@ -1,5 +1,5 @@
 {
- "fetchedAt": "2026-12-25T17:21:18+00:00",
+ "fetchedAt": "2026-12-25T17:44:21+00:00",
  "season": "division.bro.official.pc-2018-44",
  "players": {
   "El-Champo": {
@@ -7,6 +7,8 @@
    "clanId": "clan.196166102ac848b9b87449f986dfab4f",
    "banType": "Innocent",
    "matchIds": [
+    "5ed2c176-5d3c-4e5b-ad59-878886e74957",
+    "83ee7672-c158-4f2d-be72-8ac143f19534",
     "9d988256-05ed-4f08-8301-f16f0d905b72",
     "87fd09fb-a62a-4473-bcd9-cd79bdd7145f",
     "d6c47d11-24d6-4019-b18c-ffad3eb50ce3",
@@ -1576,6 +1578,8 @@
    "clanId": "",
    "banType": "Innocent",
    "matchIds": [
+    "5ed2c176-5d3c-4e5b-ad59-878886e74957",
+    "83ee7672-c158-4f2d-be72-8ac143f19534",
     "9d988256-05ed-4f08-8301-f16f0d905b72",
     "87fd09fb-a62a-4473-bcd9-cd79bdd7145f",
     "d6c47d11-24d6-4019-b18c-ffad3eb50ce3",
