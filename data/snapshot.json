@@ -1,5 +1,5 @@
 {
- "fetchedAt": "2026-12-26T22:27:14+00:00",
+ "fetchedAt": "2026-12-26T22:54:27+00:00",
  "season": "division.bro.official.pc-2018-44",
  "players": {
   "El-Champo": {
@@ -7,6 +7,7 @@
    "clanId": "clan.196166102ac848b9b87449f986dfab4f",
    "banType": "Innocent",
    "matchIds": [
+    "77a1d96f-e402-41ce-b1de-c35ee9782671",
     "410ec01c-f02e-4ff0-8d5a-9d208f5c37cb",
     "324de99d-a25c-46ee-9345-64c2d78a4c4d",
     "c9cc418d-be1d-4654-a963-d1fca6a87247",
@@ -578,6 +579,7 @@
    "clanId": "",
    "banType": "Innocent",
    "matchIds": [
+    "77a1d96f-e402-41ce-b1de-c35ee9782671",
     "410ec01c-f02e-4ff0-8d5a-9d208f5c37cb",
     "324de99d-a25c-46ee-9345-64c2d78a4c4d",
     "c9cc418d-be1d-4654-a963-d1fca6a87247",
@@ -1073,6 +1075,7 @@
    "clanId": "clan.196166102ac848b9b87449f986dfab4f",
    "banType": "Innocent",
    "matchIds": [
+    "77a1d96f-e402-41ce-b1de-c35ee9782671",
     "410ec01c-f02e-4ff0-8d5a-9d208f5c37cb",
     "324de99d-a25c-46ee-9345-64c2d78a4c4d",
     "c9cc418d-be1d-4654-a963-d1fca6a87247",
@@ -1615,6 +1618,7 @@
    "clanId": "",
    "banType": "Innocent",
    "matchIds": [
+    "77a1d96f-e402-41ce-b1de-c35ee9782671",
     "410ec01c-f02e-4ff0-8d5a-9d208f5c37cb",
     "6776b9a6-e658-4920-973e-20909238d1ed",
     "1b2e6f3c-8fb8-45ac-ba54-f39b5a5ca08e",
